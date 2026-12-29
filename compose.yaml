@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: cloudstore-db
+    restart: unless-stopped
+    env_file:
+      - ./app/backend/.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./app/backend
+      dockerfile: Dockerfile
+    image: cloudstore-backend:1.0.0
+    container_name: cloudstore-backend
+    restart: unless-stopped
+    env_file:
+      - ./app/backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
