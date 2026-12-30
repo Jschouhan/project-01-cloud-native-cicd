@@ -1,7 +1,12 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+)
 
 
 class ProductCreate(BaseModel):
@@ -18,6 +23,17 @@ class ProductUpdate(BaseModel):
         default=None, gt=0, max_digits=10, decimal_places=2
     )
     stock: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def validate_update(self):
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided")
+
+        for field in ("name", "price", "stock"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+
+        return self
 
 
 class ProductResponse(BaseModel):

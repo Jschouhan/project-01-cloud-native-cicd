@@ -3,7 +3,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 
-from app.db.database import Base, engine
+from app.db.database import engine
+
 from app.db import models
 from app.api.routes import router as products_router
 
@@ -11,7 +12,6 @@ from app.api.routes import router as products_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Initialize database tables when the application starts
-    Base.metadata.create_all(bind=engine)
     yield
     # Cleanup can be added here when required
 

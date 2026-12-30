@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.api import crud, schemas
@@ -21,17 +21,11 @@ def create_product(
 
 @router.get("/", response_model=list[schemas.ProductResponse])
 def list_products(
-    skip: int = 0,
-    limit: int = 100,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    if skip < 0 or not 1 <= limit <= 100:
-        raise HTTPException(
-            status_code=400,
-            detail="skip must be non-negative and limit must be between 1 and 100",
-        )
     return crud.get_products(db, skip, limit)
-
 
 @router.get("/{product_id}", response_model=schemas.ProductResponse)
 def read_product(product_id: int, db: Session = Depends(get_db)):

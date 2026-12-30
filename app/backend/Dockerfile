@@ -17,6 +17,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 # Copy application source
 COPY app/ ./app/
+COPY alembic.ini .
+COPY migrations/ ./migrations/
 
 # Run as non-root user
 USER app

@@ -5,11 +5,15 @@ from app.db.models import Product
 
 
 def create_product(db: Session, product: ProductCreate):
-    db_product = Product(**product.model_dump())
-    db.add(db_product)
-    db.commit()
-    db.refresh(db_product)
-    return db_product
+    try:
+        db_product = Product(**product.model_dump())
+        db.add(db_product)
+        db.commit()
+        db.refresh(db_product)
+        return db_product
+    except Exception:
+        db.rollback()
+        raise
 
 
 def get_product(db: Session, product_id: int):
@@ -21,14 +25,22 @@ def get_products(db: Session, skip: int = 0, limit: int = 100):
 
 
 def update_product(db: Session, db_product: Product, updates: ProductUpdate):
-    for field, value in updates.model_dump(exclude_unset=True).items():
-        setattr(db_product, field, value)
+    try:
+        for field, value in updates.model_dump(exclude_unset=True).items():
+            setattr(db_product, field, value)
 
-    db.commit()
-    db.refresh(db_product)
-    return db_product
+        db.commit()
+        db.refresh(db_product)
+        return db_product
+    except Exception:
+        db.rollback()
+        raise
 
 
 def delete_product(db: Session, db_product: Product):
-    db.delete(db_product)
-    db.commit()
+    try:
+        db.delete(db_product)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
