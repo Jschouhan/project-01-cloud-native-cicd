@@ -35,3 +35,11 @@ Thumbs.db
 
 # Logs
 *.log
+
+# AWS CLI local installer
+/aws/
+/awscliv2.zip
+
+# Terraform generated plans
+**/tfplan
+**/*.tfplan
