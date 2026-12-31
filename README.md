@@ -5,44 +5,50 @@ A cloud-native application delivery platform demonstrating containerization, aut
 
 CloudStore is a FastAPI-based product management API backed by PostgreSQL. The application is containerized with Docker, tested through GitHub Actions, published to GitHub Container Registry, and deployed to Kubernetes using Helm.
 
+
 ## Architecture
 
-```text
-Developer
-   |
-   v
-GitHub Repository
-   |
-   v
-GitHub Actions CI Pipeline
-   |
-   +--> Install Dependencies
-   |
-   +--> Run Pytest Tests
-   |
-   +--> Build Docker Image
-   |
-   +--> Publish Image to GHCR
-              |
-              v
-       GitHub Container Registry
-              |
-              v
-       Amazon EKS Cluster
-              |
-         Helm Deployment
-              |
-       +------+------+
-       |             |
-   FastAPI API   PostgreSQL
-       |             |
-       +------ PVC --+
-              |
-       AWS EBS gp3 Storage
-              |
-       AWS LoadBalancer
-              |
-         Public API
+```mermaid
+flowchart TB
+    Developer["Developer"]
+    GitHub["GitHub Repository"]
+    Actions["GitHub Actions CI/CD"]
+    GHCR["GitHub Container Registry"]
+
+    Developer --> GitHub
+    GitHub --> Actions
+    Actions -->|"Build and push image"| GHCR
+
+    subgraph AWS["AWS Cloud"]
+        subgraph VPC["VPC"]
+            subgraph EKS["Amazon EKS Cluster"]
+                Ingress["Ingress / Load Balancer"]
+                Service["CloudStore Backend Service"]
+                Backend["FastAPI Backend Pods"]
+                DBService["PostgreSQL Service"]
+                DB["PostgreSQL StatefulSet"]
+                PVC["Persistent Volume Claim"]
+
+                Ingress --> Service
+                Service --> Backend
+                Backend --> DBService
+                DBService --> DB
+                DB --> PVC
+            end
+        end
+        EBS["AWS EBS Storage"]
+        PVC --> EBS
+    end
+
+    GHCR -->|"Container image"| Backend
+
+    Terraform["Terraform"]
+    Terraform -->|"Provision infrastructure"| VPC
+    Terraform --> EKS
+    Terraform --> EBS
+
+    Helm["Helm Chart"]
+    Helm -->|"Deploy application resources"| EKS
 ```
 
 ## Technology Stack
